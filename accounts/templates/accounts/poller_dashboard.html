@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Poller Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-wrapper">
+
+  <!-- LEFT PANEL -->
+  <aside class="side-panel">
+
+    <div class="profile">
+      <h3>{{ puller_info.name }}</h3>
+      <p>Total Points: <span id="pullerPoints">{{ puller_info.points }}</span></p>
+    </div>
+
+    <h4>Notifications</h4>
+    <ul id="notificationsList"></ul>
+
+  </aside>
+
+  <!-- MAIN PANEL -->
+  <main class="main-panel">
+
+    <h2>Incoming Ride Requests</h2>
+    <section id="requestsContainer" class="requests-grid"></section>
+
+    <hr>
+
+    <h2>Your Ride History</h2>
+    <ul class="history-list">
+      {% for ride in history %}
+      <li>
+        {{ ride.pickup_block }} → {{ ride.destination_block }}
+        <br>
+        <small>{{ ride.dropped_at }}</small><br>
+        <strong>Points: {{ ride.points }}</strong>
+      </li>
+      {% empty %}
+      <li>No rides completed yet.</li>
+      {% endfor %}
+    </ul>
+
+  </main>
+
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<script>
+window.PULLER = {
+  uid: "{{ puller_info.uid }}",
+  name: "{{ puller_info.name }}"
+};
+</script>
+
+<script src="{% static 'js/poller_dashboard.js' %}"></script>
+
+{% endblock %}

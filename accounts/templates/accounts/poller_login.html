@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Rickshaw Poller Login{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/base.css' %}">
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card slide-up">
+    <h2 class="title">Rickshaw Poller Login</h2>
+    <form method="post" class="auth-form" autocomplete="off">
+      {% csrf_token %}
+      <div class="form-group">
+        <input type="text" name="username" required>
+        <label>Username</label>
+      </div>
+      <div class="form-group">
+        <input type="password" name="password" required>
+        <label>Password</label>
+      </div>
+      <button type="submit" class="btn">Login</button>
+      <p class="switch-text">
+        Don’t have an account? 
+        <a href="{% url 'poller_register' %}">Register</a>
+      </p>
+    </form>
+  </div>
+</div>
+{% endblock %}

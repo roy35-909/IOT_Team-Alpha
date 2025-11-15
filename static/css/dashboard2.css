@@ -1,0 +1,60 @@
+/* basic dashboard theme following brand colors */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+*{box-sizing:border-box}
+body { font-family:'Poppins',sans-serif; background: linear-gradient(120deg,#0B3954,#005f73); color:#E0FBFC; }
+
+.dashboard-wrapper { display:flex; gap:20px; padding:110px 30px 40px; min-height: calc(100vh - 110px); }
+
+.side-panel {
+  width: 300px; background: rgba(255,255,255,0.05); border-radius:12px; padding:18px; backdrop-filter: blur(6px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+.profile { text-align:center; margin-bottom:16px; }
+.avatar { font-size:48px; margin-bottom:8px; }
+#pullerName { color:#FFB703; }
+
+.notifications-box { margin-top:10px; }
+.notifications-box h4 { margin-bottom:8px; color:#FFD; }
+.notifications-box ul { list-style:none; max-height:300px; overflow:auto; padding:0; }
+.notifications-box li { background: rgba(255,255,255,0.03); margin-bottom:8px; padding:8px; border-radius:6px; font-size:14px; }
+
+.main-panel { flex:1; }
+.panel-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+.requests-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(320px,1fr)); gap:18px; }
+
+.request-card {
+  background: linear-gradient(180deg, rgba(0,0,0,0.12), rgba(255,255,255,0.02));
+  padding:18px; border-radius:12px; box-shadow: 0 6px 18px rgba(0,0,0,0.25); position:relative;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.request-card:hover { transform: translateY(-6px); box-shadow: 0 12px 30px rgba(0,0,0,0.4); }
+
+.rc-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.rc-title { font-weight:700; color:#FFB703; }
+.rc-body { font-size:14px; color:#E0FBFC; margin-bottom:10px; }
+.rc-actions { display:flex; gap:8px; }
+
+.btn { padding:8px 12px; border-radius:8px; border:none; cursor:pointer; font-weight:700; }
+.btn.accept { background: linear-gradient(135deg,#25CC6A,#2ecc71); color:#052; }
+.btn.reject { background: linear-gradient(135deg,#ff6b6b,#ff4757); color:#300; }
+.btn.small { padding:6px 8px; font-size:13px; }
+
+.timer-badge { position:absolute; top:12px; right:12px; background:rgba(0,0,0,0.3); padding:6px 8px; border-radius:8px; color:#FFD; font-weight:700; }
+.history-section {
+  margin-top: 40px;
+  background: rgba(255,255,255,0.05);
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.history-list {
+  list-style: none;
+  padding: 0;
+}
+
+.history-list li {
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  color: #E0FBFC;
+}

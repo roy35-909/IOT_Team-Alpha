@@ -1,0 +1,48 @@
+/* body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #0B3954, #022B3A);
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.form-container {
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  padding: 30px 40px;
+  width: 350px;
+  box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+  animation: fadeIn 1.2s ease-in-out;
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 20px;
+  color: #FFB703;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  background: #FFB703;
+  color: #0B3954;
+  border-radius: 6px;
+  font-weight: bold;
+  transition: transform 0.2s ease, background 0.3s ease;
+}
+button:hover {
+  background: #FFC85C;
+  transform: scale(1.05);
+}
+
+.fade-in { animation: fadeIn 1.2s ease; }
+.slide-up { animation: slideUp 1s ease; }
+.glow { animation: glowIn 1.5s infinite alternate; }
+
+@keyframes fadeIn { from {opacity: 0;} to {opacity: 1;} }
+@keyframes slideUp { from {transform: translateY(40px); opacity: 0;} to {transform: translateY(0); opacity: 1;} }
+@keyframes glowIn { from {box-shadow: 0 0 5px #FFB703;} to {box-shadow: 0 0 20px #FFB703;} } */

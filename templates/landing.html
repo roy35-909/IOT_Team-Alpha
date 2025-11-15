@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AERAS | Smart E-Rickshaw Automation</title>
+  <link rel="stylesheet" href="{% static 'css/landing.css' %}">
+  <script defer src="{% static 'js/landing.js' %}"></script>
+</head>
+<body>
+
+  <!-- 🌐 Navbar -->
+  <nav class="navbar">
+    <div class="brand">AERAS</div>
+    <ul class="nav-links">
+      <li><a href="{% url 'poller_login' %}">Poller Login</a></li>
+      <li><a href="{% url 'poller_register' %}">Poller Register</a></li>
+      <li><a href="{% url 'admin_login' %}">Admin Login</a></li>
+    </ul>
+  </nav>
+
+  <!-- 🖼️ Image Slider -->
+  <div class="slider">
+    <div class="slides fade">
+      <img src="{% static 'images/image-1.jpg' %}" alt="Smart City">
+      <div class="text">Accessible E-Rickshaw System</div>
+    </div>
+    <div class="slides fade">
+      <img src="{% static 'images/image-2.jpg' %}" alt="Automation">
+      <div class="text">App-less Ride Request for Everyone</div>
+    </div>
+    <div class="slides fade">
+      <img src="{% static 'images/image-3.jpg' %}" alt="Innovation">
+      <div class="text">Empowering Pullers through Technology</div>
+    </div>
+  </div>
+
+  <!-- ✨ Animated Tagline -->
+  <div class="tagline">
+    <h2 id="animatedText">Smart • Simple • Sustainable</h2>
+  </div>
+
+</body>
+</html>
