@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}User Profile - {{ profile_user.username }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/admin_dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-wrapper">
+  
+  <!-- SIDEBAR NAVIGATION -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-header">
+      <h2>🎛️ Admin Panel</h2>
+      <p class="admin-name">{{ request.user.username }}</p>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="{% url 'admin_dashboard' %}" class="nav-item">
+        <span class="icon">← Back to Dashboard</span>
+      </a>
+    </nav>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="admin-main">
+    
+    <div class="section-header">
+      <h1>User Profile</h1>
+      <div class="header-actions">
+        <button class="btn-refresh" onclick="window.history.back()">← Back</button>
+      </div>
+    </div>
+
+    <!-- USER INFO CARD -->
+    <div class="user-profile-card">
+      <div class="profile-header">
+        <div class="profile-avatar-large">{{ profile_user.username|slice:":1"|upper }}</div>
+        <div class="profile-info">
+          <h2>{{ profile_user.username }}</h2>
+          <span class="role-badge role-{{ profile_user.role }}">{{ profile_user.get_role_display }}</span>
+          <div class="profile-status">
+            <span class="status-dot {% if profile_user.last_login %}status-active{% else %}status-inactive{% endif %}"></span>
+            <span>{% if profile_user.last_login %}Active{% else %}Inactive{% endif %}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-stats-row">
+        <div class="profile-stat">
+          <div class="stat-icon" style="background: linear-gradient(135deg, #FFB703, #FF9500);">🏆</div>
+          <div>
+            <p class="stat-value">{{ profile_user.points }}</p>
+            <p class="stat-label">Total Points</p>
+          </div>
+        </div>
+
+        <div class="profile-stat">
+          <div class="stat-icon" style="background: linear-gradient(135deg, #25CC6A, #20B85E);">🚗</div>
+          <div>
+            <p class="stat-value">{{ total_rides }}</p>
+            <p class="stat-label">Completed Rides</p>
+          </div>
+        </div>
+
+        <div class="profile-stat">
+          <div class="stat-icon" style="background: linear-gradient(135deg, #087E8B, #005f73);">💰</div>
+          <div>
+            <p class="stat-value">{{ total_earnings }}</p>
+            <p class="stat-label">Total Earnings</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-details-grid">
+        <div class="detail-item">
+          <strong>Email:</strong>
+          <span>{{ profile_user.email|default:"Not provided" }}</span>
+        </div>
+        <div class="detail-item">
+          <strong>Phone:</strong>
+          <span>{{ profile_user.phone|default:"Not provided" }}</span>
+        </div>
+        <div class="detail-item">
+          <strong>Address:</strong>
+          <span>{{ profile_user.address|default:"Not provided" }}</span>
+        </div>
+        <div class="detail-item">
+          <strong>Joined:</strong>
+          <span>{{ profile_user.date_joined|date:"F d, Y" }}</span>
+        </div>
+        <div class="detail-item">
+          <strong>Last Login:</strong>
+          <span>{{ profile_user.last_login|date:"F d, Y H:i"|default:"Never" }}</span>
+        </div>
+        <div class="detail-item">
+          <strong>Account Status:</strong>
+          <span class="{% if profile_user.is_active %}text-success{% else %}text-danger{% endif %}">
+            {% if profile_user.is_active %}Active{% else %}Banned{% endif %}
+          </span>
+        </div>
+      </div>
+
+      <div class="profile-actions">
+        <button class="btn-primary" onclick="adjustUserPoints({{ profile_user.id }}, {{ profile_user.points }})">
+          Adjust Points
+        </button>
+        {% if profile_user.is_active %}
+        <button class="btn-danger" onclick="confirmBanUser({{ profile_user.id }}, '{{ profile_user.username }}')">
+          Ban User
+        </button>
+        {% else %}
+        <form method="post" action="{% url 'admin_unban_user' profile_user.id %}" style="display: inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn-user btn-edit">Unban User</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- RIDE HISTORY -->
+    <div class="ride-history-section">
+      <h2>Ride History</h2>
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Ride ID</th>
+              <th>Route</th>
+              <th>Status</th>
+              <th>Points</th>
+              <th>Date</th>
+              <th>Duration</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ride in rides %}
+            <tr>
+              <td><span class="ride-id">{{ ride.ride_id|truncatechars:12 }}</span></td>
+              <td>
+                <div class="route-cell">
+                  <span class="pickup">📍 {{ ride.pickup_block }}</span>
+                  <span class="arrow">→</span>
+                  <span class="destination">🎯 {{ ride.destination_block }}</span>
+                </div>
+              </td>
+              <td><span class="status-badge status-{{ ride.status }}">{{ ride.get_status_display }}</span></td>
+              <td><span class="points-badge">{{ ride.points }} pts</span></td>
+              <td>{{ ride.created_at|date:"M d, H:i" }}</td>
+              <td>
+                {% if ride.dropped_at and ride.created_at %}
+                  {{ ride.dropped_at|timeuntil:ride.created_at }}
+                {% else %}
+                  <span class="text-muted">-</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6" style="text-align: center; padding: 40px;">
+                No rides found for this user.
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Ban User Modal -->
+<div id="banModal" class="modal">
+  <div class="modal-content">
+    <span class="modal-close" onclick="closeModal('banModal')">&times;</span>
+    <h2>⚠️ Ban User</h2>
+    <form id="banForm" method="post" action="{% url 'admin_ban_user' %}">
+      {% csrf_token %}
+      <input type="hidden" name="user_id" id="banUserId">
+      <p>Are you sure you want to ban <strong id="banUsername"></strong>?</p>
+      <div class="form-group">
+        <label>Reason for ban</label>
+        <textarea name="ban_reason" class="form-input" rows="3" required></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeModal('banModal')">Cancel</button>
+        <button type="submit" class="btn-danger">Ban User</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+.user-profile-card {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 32px;
+  margin-bottom: 32px;
+}
+
+.profile-header {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  padding-bottom: 24px;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 24px;
+}
+
+.profile-avatar-large {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FFB703, #FF9500);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  font-weight: 700;
+  color: white;
+  flex-shrink: 0;
+}
+
+.profile-info h2 {
+  font-size: 32px;
+  color: #E0FBFC;
+  margin-bottom: 8px;
+}
+
+.profile-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: rgba(224, 251, 252, 0.7);
+}
+
+.profile-stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.profile-stat {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 20px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.profile-details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.detail-item {
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.detail-item strong {
+  color: #FFB703;
+}
+
+.profile-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ride-history-section {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 28px;
+}
+
+.ride-history-section h2 {
+  font-size: 24px;
+  font-weight: 600;
+  color: #FFD60A;
+  margin-bottom: 20px;
+}
+
+.text-success {
+  color: #25CC6A;
+}
+
+.text-danger {
+  color: #ff6b6b;
+}
+</style>
+
+<script src="{% static 'js/admin_dashboard.js' %}"></script>
+
+{% endblock %}

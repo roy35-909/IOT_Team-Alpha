@@ -46,6 +46,8 @@ def mark_dropped(request):
     r.puller = user 
     r.dropped_at = timezone.now()
     r.status = "dropped"
+    r.destination_block = "Raojan Market"
+    r.pickup_block = "CUET Campus"
     r.save()
 
     # Add points

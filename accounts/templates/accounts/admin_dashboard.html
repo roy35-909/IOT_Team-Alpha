@@ -1,0 +1,475 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/admin_dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-wrapper">
+  
+  <!-- SIDEBAR NAVIGATION -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-header">
+      <h2>🎛️ Admin Panel</h2>
+      <p class="admin-name">{{ request.user.username }}</p>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#overview" class="nav-item active" data-section="overview">
+        <span class="icon">📊</span> Dashboard
+      </a>
+      <a href="#rides" class="nav-item" data-section="rides">
+        <span class="icon">🚗</span> Ride Management
+      </a>
+      <a href="#users" class="nav-item" data-section="users">
+        <span class="icon">👥</span> User Management
+      </a>
+      <a href="#analytics" class="nav-item" data-section="analytics">
+        <span class="icon">📈</span> Analytics
+      </a>
+      <a href="#settings" class="nav-item" data-section="settings">
+        <span class="icon">⚙️</span> Settings
+      </a>
+    </nav>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="admin-main">
+    
+    <!-- OVERVIEW SECTION -->
+    <section id="overview" class="content-section active">
+      <div class="section-header">
+        <h1>Dashboard Overview</h1>
+        <div class="header-actions">
+          <button class="btn-refresh" onclick="refreshDashboard()">🔄 Refresh</button>
+          <span class="last-updated">Last updated: <span id="lastUpdate">{{ current_time|date:"H:i:s" }}</span></span>
+        </div>
+      </div>
+
+      <!-- STATS CARDS -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background: linear-gradient(135deg, #25CC6A, #20B85E);">👥</div>
+          <div class="stat-content">
+            <p class="stat-label">Active Users</p>
+            <h3 class="stat-value">{{ stats.active_users }}</h3>
+            <span class="stat-change positive">+{{ stats.users_change }}%</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon" style="background: linear-gradient(135deg, #FFB703, #FF9500);">🚙</div>
+          <div class="stat-content">
+            <p class="stat-label">Online Pullers</p>
+            <h3 class="stat-value">{{ stats.online_pullers }}</h3>
+            <span class="stat-change">{{ stats.total_pullers }} total</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon" style="background: linear-gradient(135deg, #087E8B, #005f73);">🔄</div>
+          <div class="stat-content">
+            <p class="stat-label">Active Rides</p>
+            <h3 class="stat-value">{{ stats.active_rides }}</h3>
+            <span class="stat-change">{{ stats.completed_today }} completed today</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon" style="background: linear-gradient(135deg, #ff6b6b, #ff4757);">⚠️</div>
+          <div class="stat-content">
+            <p class="stat-label">Pending Reviews</p>
+            <h3 class="stat-value">{{ stats.pending_reviews }}</h3>
+            <span class="stat-change warning">Needs attention</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SYSTEM HEALTH -->
+      <div class="health-section">
+        <h2>System Health</h2>
+        <div class="health-grid">
+          <div class="health-item">
+            <span class="health-label">Database</span>
+            <span class="health-status status-good">● Operational</span>
+          </div>
+          <div class="health-item">
+            <span class="health-label">API Response</span>
+            <span class="health-status status-good">● {{ stats.avg_response_time }}ms</span>
+          </div>
+          <div class="health-item">
+            <span class="health-label">Server Load</span>
+            <span class="health-status status-good">● {{ stats.server_load }}%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECENT ACTIVITY -->
+      <div class="activity-section">
+        <h2>Recent Activity</h2>
+        <div class="activity-list">
+          {% for activity in recent_activities %}
+          <div class="activity-item">
+            <span class="activity-icon">{{ activity.icon }}</span>
+            <div class="activity-content">
+              <p class="activity-text">{{ activity.description }}</p>
+              <span class="activity-time">{{ activity.timestamp|timesince }} ago</span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- RIDE MANAGEMENT SECTION -->
+    <section id="rides" class="content-section">
+      <div class="section-header">
+        <h1>Ride Management</h1>
+        <div class="header-actions">
+          <input type="text" id="rideSearch" placeholder="🔍 Search rides..." class="search-input">
+          <select id="rideFilter" class="filter-select">
+            <option value="all">All Rides</option>
+            <option value="requested">Requested</option>
+            <option value="accepted">Accepted</option>
+            <option value="picked">Picked</option>
+            <option value="arrived">Arrived</option>
+            <option value="dropped">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <input type="date" id="dateFilter" class="date-input" value="{{ today }}">
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Ride ID</th>
+              <th>User</th>
+              <th>Puller</th>
+              <th>Route</th>
+              <th>Status</th>
+              <th>Points</th>
+              <th>Created</th>
+              <th>Duration</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ridesTableBody">
+            {% for ride in rides %}
+            <tr data-status="{{ ride.status }}" data-ride-id="{{ ride.ride_id }}">
+              <td><span class="ride-id">{{ ride.ride_id|truncatechars:12 }}</span></td>
+              <td>{{ ride.user_id|truncatechars:15 }}</td>
+              <td>
+                {% if ride.puller %}
+                  <span class="puller-name">{{ ride.puller.username }}</span>
+                {% else %}
+                  <span class="text-muted">Not assigned</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="route-cell">
+                  <span class="pickup">📍 {{ ride.pickup_block }}</span>
+                  <span class="arrow">→</span>
+                  <span class="destination">🎯 {{ ride.destination_block }}</span>
+                </div>
+              </td>
+              <td><span class="status-badge status-{{ ride.status }}">{{ ride.get_status_display }}</span></td>
+              <td><span class="points-badge">{{ ride.points }} pts</span></td>
+              <td>{{ ride.created_at|date:"M d, H:i" }}</td>
+              <td>
+                {% if ride.dropped_at and ride.created_at %}
+                  {{ ride.dropped_at|timeuntil:ride.created_at }}
+                {% else %}
+                  <span class="text-muted">-</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <button class="btn-action btn-view" onclick="viewRideDetails('{{ ride.ride_id }}')">👁️</button>
+                  <button class="btn-action btn-edit" onclick="adjustPoints('{{ ride.ride_id }}', {{ ride.points }})">✏️</button>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        {% if rides.has_previous %}
+          <a href="?page=1" class="page-link">« First</a>
+          <a href="?page={{ rides.previous_page_number }}" class="page-link">‹ Previous</a>
+        {% endif %}
+        
+        <span class="page-info">Page {{ rides.number }} of {{ rides.paginator.num_pages }}</span>
+        
+        {% if rides.has_next %}
+          <a href="?page={{ rides.next_page_number }}" class="page-link">Next ›</a>
+          <a href="?page={{ rides.paginator.num_pages }}" class="page-link">Last »</a>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- USER MANAGEMENT SECTION -->
+    <section id="users" class="content-section">
+      <div class="section-header">
+        <h1>User Management</h1>
+        <div class="header-actions">
+          <input type="text" id="userSearch" placeholder="🔍 Search users..." class="search-input">
+          <select id="roleFilter" class="filter-select">
+            <option value="all">All Roles</option>
+            <option value="poller">Pullers</option>
+            <option value="admin">Admins</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="users-grid">
+        {% for user in users %}
+        <div class="user-card" data-role="{{ user.role }}" data-user-id="{{ user.id }}">
+          <div class="user-header">
+            <div class="user-avatar">{{ user.username|slice:":1"|upper }}</div>
+            <div class="user-info">
+              <h3>{{ user.username }}</h3>
+              <span class="role-badge role-{{ user.role }}">{{ user.get_role_display }}</span>
+            </div>
+            <div class="user-status">
+              <span class="status-dot {% if user.last_login %}status-active{% else %}status-inactive{% endif %}"></span>
+            </div>
+          </div>
+
+          <div class="user-stats">
+            <div class="user-stat">
+              <span class="stat-icon">🏆</span>
+              <div>
+                <p class="stat-number">{{ user.points }}</p>
+                <p class="stat-label">Points</p>
+              </div>
+            </div>
+            <div class="user-stat">
+              <span class="stat-icon">🚗</span>
+              <div>
+                <p class="stat-number">{{ user.total_rides }}</p>
+                <p class="stat-label">Total Rides</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="user-details">
+            <p><strong>Phone:</strong> {{ user.phone|default:"Not provided" }}</p>
+            <p><strong>Address:</strong> {{ user.address|default:"Not provided" }}</p>
+            <p><strong>Joined:</strong> {{ user.date_joined|date:"M d, Y" }}</p>
+          </div>
+
+          <div class="user-actions">
+            <button class="btn-user btn-view" onclick="viewUserProfile({{ user.id }})">View Profile</button>
+            <button class="btn-user btn-edit" onclick="adjustUserPoints({{ user.id }}, {{ user.points }})">Adjust Points</button>
+            <button class="btn-user btn-ban" onclick="confirmBanUser({{ user.id }}, '{{ user.username }}')">Ban User</button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- ANALYTICS SECTION -->
+    <section id="analytics" class="content-section">
+      <div class="section-header">
+        <h1>Analytics & Insights</h1>
+        <div class="header-actions">
+          <select id="analyticsTimeRange" class="filter-select">
+            <option value="today">Today</option>
+            <option value="week" selected>This Week</option>
+            <option value="month">This Month</option>
+            <option value="year">This Year</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <h3>Most Requested Destinations</h3>
+          <canvas id="destinationsChart"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Ride Completion Trends</h3>
+          <canvas id="trendsChart"></canvas>
+        </div>
+      </div>
+
+      <!-- PERFORMANCE METRICS -->
+      <div class="metrics-section">
+        <h2>Performance Metrics</h2>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-icon">⏱️</div>
+            <div class="metric-content">
+              <p class="metric-label">Avg Wait Time</p>
+              <h3 class="metric-value">{{ analytics.avg_wait_time }} min</h3>
+              <div class="metric-bar">
+                <div class="metric-fill" style="width: 75%; background: #25CC6A;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-icon">🎯</div>
+            <div class="metric-content">
+              <p class="metric-label">Avg Completion Time</p>
+              <h3 class="metric-value">{{ analytics.avg_completion_time }} min</h3>
+              <div class="metric-bar">
+                <div class="metric-fill" style="width: 65%; background: #FFB703;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-icon">✅</div>
+            <div class="metric-content">
+              <p class="metric-label">Success Rate</p>
+              <h3 class="metric-value">{{ analytics.success_rate }}%</h3>
+              <div class="metric-bar">
+                <div class="metric-fill" style="width: {{ analytics.success_rate }}%; background: #087E8B;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PULLER LEADERBOARD -->
+      <div class="leaderboard-section">
+        <h2>🏆 Top Pullers Leaderboard</h2>
+        <div class="leaderboard">
+          {% for puller in top_pullers %}
+          <div class="leaderboard-item rank-{{ forloop.counter }}">
+            <span class="rank-badge">
+              {% if forloop.counter == 1 %}🥇
+              {% elif forloop.counter == 2 %}🥈
+              {% elif forloop.counter == 3 %}🥉
+              {% else %}{{ forloop.counter }}
+              {% endif %}
+            </span>
+            <div class="puller-avatar">{{ puller.username|slice:":1"|upper }}</div>
+            <div class="puller-info">
+              <h4>{{ puller.username }}</h4>
+              <p>{{ puller.total_rides }} rides completed</p>
+            </div>
+            <div class="puller-points">
+              <span class="points-value">{{ puller.points }}</span>
+              <span class="points-label">points</span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS SECTION -->
+    <section id="settings" class="content-section">
+      <div class="section-header">
+        <h1>System Settings</h1>
+      </div>
+
+      <div class="settings-grid">
+        <div class="settings-card">
+          <h3>⚙️ General Settings</h3>
+          <form method="post" action="{% url 'admin_update_settings' %}">
+            {% csrf_token %}
+            <div class="form-group">
+              <label>Default Points per Ride</label>
+              <input type="number" name="default_points" value="{{ settings.default_points }}" class="form-input">
+            </div>
+            <div class="form-group">
+              <label>Auto-cancel Time (minutes)</label>
+              <input type="number" name="auto_cancel_time" value="{{ settings.auto_cancel_time }}" class="form-input">
+            </div>
+            <button type="submit" class="btn-primary">Save Changes</button>
+          </form>
+        </div>
+
+        <div class="settings-card">
+          <h3>🔔 Notification Settings</h3>
+          <form method="post" action="{% url 'admin_update_notifications' %}">
+            {% csrf_token %}
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" name="email_notifications" {% if settings.email_notifications %}checked{% endif %}>
+                <span>Enable email notifications</span>
+              </label>
+            </div>
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" name="sms_notifications" {% if settings.sms_notifications %}checked{% endif %}>
+                <span>Enable SMS notifications</span>
+              </label>
+            </div>
+            <button type="submit" class="btn-primary">Save Changes</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MODALS -->
+<!-- Ride Details Modal -->
+<div id="rideDetailsModal" class="modal">
+  <div class="modal-content">
+    <span class="modal-close" onclick="closeModal('rideDetailsModal')">&times;</span>
+    <h2>Ride Details</h2>
+    <div id="rideDetailsContent"></div>
+  </div>
+</div>
+
+<!-- Points Adjustment Modal -->
+<div id="pointsModal" class="modal">
+  <div class="modal-content">
+    <span class="modal-close" onclick="closeModal('pointsModal')">&times;</span>
+    <h2>Adjust Points</h2>
+    <form id="pointsForm" method="post" action="{% url 'admin_adjust_points' %}">
+      {% csrf_token %}
+      <input type="hidden" name="ride_id" id="pointsRideId">
+      <div class="form-group">
+        <label>Current Points: <span id="currentPoints"></span></label>
+        <input type="number" name="new_points" id="newPoints" class="form-input" required>
+      </div>
+      <div class="form-group">
+        <label>Reason for adjustment</label>
+        <textarea name="reason" class="form-input" rows="3" required></textarea>
+      </div>
+      <button type="submit" class="btn-primary">Update Points</button>
+    </form>
+  </div>
+</div>
+
+<!-- Ban User Modal -->
+<div id="banModal" class="modal">
+  <div class="modal-content">
+    <span class="modal-close" onclick="closeModal('banModal')">&times;</span>
+    <h2>⚠️ Ban User</h2>
+    <form id="banForm" method="post" action="{% url 'admin_ban_user' %}">
+      {% csrf_token %}
+      <input type="hidden" name="user_id" id="banUserId">
+      <p>Are you sure you want to ban <strong id="banUsername"></strong>?</p>
+      <div class="form-group">
+        <label>Reason for ban</label>
+        <textarea name="ban_reason" class="form-input" rows="3" required></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeModal('banModal')">Cancel</button>
+        <button type="submit" class="btn-danger">Ban User</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script src="{% static 'js/admin_dashboard.js' %}"></script>
+
+{% endblock %}

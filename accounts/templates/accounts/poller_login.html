@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}Rickshaw Poller Login{% endblock %}
+{% block title %}Rickshaw Puller Login{% endblock %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/base.css' %}">
 <link rel="stylesheet" href="{% static 'css/auth.css' %}">
@@ -9,7 +9,7 @@
 {% block content %}
 <div class="auth-wrapper">
   <div class="auth-card slide-up">
-    <h2 class="title">Rickshaw Poller Login</h2>
+    <h2 class="title">Rickshaw Puller Login</h2>
     <form method="post" class="auth-form" autocomplete="off">
       {% csrf_token %}
       <div class="form-group">
